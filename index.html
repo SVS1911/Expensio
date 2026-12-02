@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#fff8d6" />
     <script>
       (() => {
-        const palettes = ["previous", "ivory-charcoal", "beige-blue", "lime-orange", "bronze-pearl", "ruby-seafoam", "yellow-sage"];
+        const palettes = ["previous", "ocean-terracotta"];
         try {
           const stored = localStorage.getItem("expenseTrackerTheme") || "";
           const [storedPalette, storedMode] = stored.split(":");
@@ -22,7 +22,10 @@
         }
       })();
     </script>
-    <title>Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>Expensio — Small expenses, bigger dreams</title>
   </head>
   <body>
     <div id="root"></div>

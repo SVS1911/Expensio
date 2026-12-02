@@ -55,5 +55,5 @@ export function logout(navigate) {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
   window.dispatchEvent(new Event("auth-logged-out"));
-  navigate("/login", { replace: true });
+  navigate("/", { replace: true });
 }

@@ -351,7 +351,7 @@ export function TravelDashboardPage({ user }) {
 
   return (
     <main className="landing app travel-landing">
-      <Header title={greeting(user.name)} subtitle="Plan the trip, track the spend, and see each traveler's share." back={{ to: "/", label: "← Main overview" }} user={user} />
+      <Header title={greeting(user.name)} subtitle="Plan the trip, track the spend, and see each traveler's share." back={{ to: "/dashboard", label: "← Main overview" }} user={user} />
       <section className="hero-card">
         <div className="hero-copy"><span className="eyebrow">YOUR TRIP OVERVIEW</span><h2>Every journey, in balance.</h2><p>Add your travel companions, set a trip spending limit, then record expenses against a traveler.</p>
           <div className="landing-actions"><Link className={`primary-button add-expense-button${exceeded ? " disabled" : ""}`} to="/travel/expenses">＋ Add travel expense</Link></div>
@@ -505,7 +505,7 @@ export function ProfilePage({ user }) {
 
   return (
     <main className="app">
-      <Header title="Your profile" subtitle="Manage your account details and email alerts." back={{ to: "/", label: "← Overview" }} user={user} />
+      <Header title="Your profile" subtitle="Manage your account details and email alerts." back={{ to: "/dashboard", label: "← Overview" }} user={user} />
       <section className="recent-section profile-panel">
         <form className="profile-form" onSubmit={submit}>
           <label htmlFor="profile-name">Name</label>
@@ -580,7 +580,7 @@ export function NotificationsPage({ user }) {
 
   return (
     <main className="app">
-      <Header title="Notifications" subtitle="Expense updates and spending-limit alerts." back={{ to: "/", label: "← Overview" }} user={user} />
+      <Header title="Notifications" subtitle="Expense updates and spending-limit alerts." back={{ to: "/dashboard", label: "← Overview" }} user={user} />
       <section className="recent-section notification-panel">
         <div className="section-heading">
           <div><span className="eyebrow">YOUR INBOX</span><h2>{unread ? `${unread} unread` : "You're all caught up"}</h2></div>
