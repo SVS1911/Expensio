@@ -1,13 +1,8 @@
 import { useEffect, useState } from "react";
 
 export const themes = [
-  { id: "previous", label: "Original violet, pink & yellow", colors: ["#9929ea", "#cc66da", "#faeb92"] },
-  { id: "ivory-charcoal", label: "Ivory & charcoal", colors: ["#383832", "#6d715f", "#f5f0e6"] },
-  { id: "beige-blue", label: "Muted yellow beige & royal blue", colors: ["#2852a1", "#d8c47e", "#f2ead4"] },
-  { id: "lime-orange", label: "Lime yellow & orange", colors: ["#df7137", "#d7e75c", "#f4f6df"] },
-  { id: "bronze-pearl", label: "Bronze & pearl", colors: ["#98683e", "#d6c1a8", "#f2ece3"] },
-  { id: "ruby-seafoam", label: "Deep ruby & seafoam", colors: ["#8d2635", "#a7d8c3", "#eef7f2"] },
-  { id: "yellow-sage", label: "Yellow & sage", colors: ["#82966d", "#dfc849", "#f7f4df"] }
+  { id: "previous", label: "Expensio original", colors: ["#9929ea", "#cc66da", "#faeb92"] },
+  { id: "ocean-terracotta", label: "Ocean, terracotta & cream", colors: ["#1e5562", "#cf4c42", "#e7dbcd"] }
 ];
 
 export function readThemePreference(value) {
@@ -33,6 +28,33 @@ export function applyThemePreference(preference) {
   document.documentElement.dataset.theme = preference.mode;
 }
 
+export function HeaderThemeToggle() {
+  const [preference, setPreference] = useState(() => readThemePreference());
+
+  useEffect(() => {
+    const sync = () => setPreference(readThemePreference());
+    window.addEventListener("theme-preference-change", sync);
+    return () => window.removeEventListener("theme-preference-change", sync);
+  }, []);
+
+  const toggleMode = () => {
+    const next = { ...readThemePreference(), mode: preference.mode === "dark" ? "light" : "dark" };
+    applyThemePreference(next);
+    try {
+      localStorage.setItem("expenseTrackerTheme", `${next.palette}:${next.mode}`);
+    } catch (error) {
+      console.warn("Could not save the theme preference.", error);
+    }
+    setPreference(next);
+    window.dispatchEvent(new Event("theme-preference-change"));
+  };
+
+  return <button className="theme-toggle header-theme-toggle" type="button" onClick={toggleMode}
+    aria-label={`Switch to ${preference.mode === "dark" ? "light" : "dark"} theme`}>
+    {preference.mode === "dark" ? "☀ Light" : "☾ Dark"}
+  </button>;
+}
+
 export default function ThemeToggle() {
   const [preference, setPreference] = useState(() => readThemePreference());
 
@@ -43,6 +65,7 @@ export default function ThemeToggle() {
     } catch (error) {
       console.warn("Could not save the theme preference.", error);
     }
+    window.dispatchEvent(new Event("theme-preference-change"));
   }, [preference]);
 
   const chooseMode = (mode) => setPreference((current) => ({ ...current, mode }));
