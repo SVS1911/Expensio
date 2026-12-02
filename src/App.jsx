@@ -44,7 +44,10 @@ function App() {
       logout(navigate);
       setUser(null);
     };
-    const loggedOut = () => setUser(null);
+    const loggedOut = () => {
+      setUser(null);
+      navigate("/", { replace: true });
+    };
     const profileUpdated = (event) => setUser(event.detail);
     window.addEventListener("auth-expired", expired);
     window.addEventListener("auth-logged-out", loggedOut);
