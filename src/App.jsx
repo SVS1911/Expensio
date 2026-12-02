@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { api, currentUser, jsonBody, logout, storeSession } from "./api.js";
 import ErrorMessage from "./components/ErrorMessage.jsx";
+import LandingPage from "./LandingPage.jsx";
 import {
   AuthPage,
   DashboardPage,
@@ -64,7 +65,7 @@ function App() {
     });
     storeSession(session);
     setUser(session.user);
-    navigate("/", { replace: true });
+    navigate("/dashboard", { replace: true });
   };
 
   return (
@@ -73,19 +74,20 @@ function App() {
       {checkingSession ? <main className="session-loading" role="status">Checking your session…</main> : <Routes>
         <Route
           path="/login"
-          element={authenticated ? <Navigate to="/" replace /> : <AuthPage mode="login" onSubmit={submit} />}
+          element={authenticated ? <Navigate to="/dashboard" replace /> : <AuthPage mode="login" onSubmit={submit} />}
         />
         <Route
           path="/register"
-          element={authenticated ? <Navigate to="/" replace /> : <AuthPage mode="register" onSubmit={submit} />}
+          element={authenticated ? <Navigate to="/dashboard" replace /> : <AuthPage mode="register" onSubmit={submit} />}
         />
-        <Route path="/" element={authenticated ? <DashboardPage user={user} /> : <Navigate to="/login" replace />} />
+        <Route path="/" element={<LandingPage authenticated={authenticated} />} />
+        <Route path="/dashboard" element={authenticated ? <DashboardPage user={user} /> : <Navigate to="/login" replace />} />
         <Route path="/expenses" element={authenticated ? <ExpensesPage user={user} /> : <Navigate to="/login" replace />} />
         <Route path="/travel" element={authenticated ? <TravelDashboardPage user={user} /> : <Navigate to="/login" replace />} />
         <Route path="/travel/expenses" element={authenticated ? <ExpensesPage user={user} travel /> : <Navigate to="/login" replace />} />
         <Route path="/notifications" element={authenticated ? <NotificationsPage user={user} /> : <Navigate to="/login" replace />} />
         <Route path="/profile" element={authenticated ? <ProfilePage user={user} /> : <Navigate to="/login" replace />} />
-        <Route path="*" element={<Navigate to={authenticated ? "/" : "/login"} replace />} />
+        <Route path="*" element={<Navigate to={authenticated ? "/dashboard" : "/"} replace />} />
       </Routes>}
     </>
   );
