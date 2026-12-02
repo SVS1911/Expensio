@@ -2,6 +2,7 @@ import os
 import re
 import bcrypt
 import base64
+import html
 import pyodbc
 from contextlib import contextmanager
 from datetime import date as Date
@@ -358,7 +359,7 @@ def add_notification(connection, user_id, kind, title, message):
     return row["id"]
 
 
-async def send_email_message(recipient, subject, body):
+async def send_email_message(recipient, subject, body, html_body=None):
     smtp_host = os.getenv("SMTP_HOST")
     mail_from = os.getenv("MAIL_FROM")
     if not smtp_host or not mail_from:
@@ -395,6 +396,8 @@ async def send_email_message(recipient, subject, body):
     message["To"] = recipient
     message["Subject"] = subject
     message.set_content(body)
+    if html_body:
+        message.add_alternative(html_body, subtype="html")
     try:
         await send_email(
             message,
@@ -714,7 +717,12 @@ def create_traveler(payload: TravelerInput, user_id: UserId):
 async def send_traveler_summary(traveler_id: UUID, user_id: UserId):
     with database() as connection:
         traveler = connection.execute(
-            "SELECT id, name, email FROM travelers WHERE id = %s AND user_id = %s",
+            """
+            SELECT travelers.id, travelers.name, travelers.email, users.name AS sender_name
+            FROM travelers
+            INNER JOIN users ON users.id = travelers.user_id
+            WHERE travelers.id = %s AND travelers.user_id = %s
+            """,
             (traveler_id, user_id),
         ).fetchone()
         if traveler is None:
@@ -734,20 +742,106 @@ async def send_traveler_summary(traveler_id: UUID, user_id: UserId):
         raise HTTPException(400, "There are no travel expenses recorded for this person.")
     total_cents = sum(amount_in_cents(row["amount"]) for row in expenses)
     total = total_cents / 100
-    details = "\n".join(
-        f"- {row['date']}: {row['title']} | {row['category']} | ₹{float(row['amount']):.2f}"
-        + (f" | {row['description']}" if row["description"] else "")
-        for row in expenses
+    dates = [expense_display_date(row["date"]) for row in expenses]
+    bill_date = Date.today().strftime("%d %B %Y")
+    period = dates[0] if dates[0] == dates[-1] else f"{dates[0]} – {dates[-1]}"
+    subject = f"Travel expense bill for {traveler['name']}"
+    body, html_body = build_travel_expense_bill(
+        traveler["name"], traveler["sender_name"], expenses, total, bill_date, period
+    )
+    await send_email_message(traveler["email"], subject, body, html_body)
+    return {"sent": True, "recipient": traveler["email"], "total": total, "expenseCount": len(expenses)}
+
+
+def expense_display_date(value):
+    if isinstance(value, datetime):
+        value = value.date()
+    if isinstance(value, Date):
+        return value.strftime("%d %b %Y")
+    try:
+        return Date.fromisoformat(str(value)).strftime("%d %b %Y")
+    except ValueError:
+        return str(value)
+
+
+def build_travel_expense_bill(name, sender_name, expenses, total, bill_date, period):
+    rows = [
+        (
+            expense_display_date(expense["date"]),
+            str(expense["title"]),
+            str(expense["category"]),
+            f"₹{float(expense['amount']):.2f}",
+            str(expense.get("description") or ""),
+        )
+        for expense in expenses
+    ]
+    name = str(name)
+    sender_name = str(sender_name)
+    text_rows = "\n".join(
+        f"{date:<12} | {description:<28} | {amount}"
+        + (f" | Note: {note}" if note else "")
+        for date, description, _category, amount, note in rows
     )
     body = (
-        f"Hello {traveler['name']},\n\n"
-        f"Here is the complete travel expense summary recorded for you.\n\n"
-        f"{details}\n\n"
-        f"Total: ₹{total:.2f}\n"
-        f"Number of expenses: {len(expenses)}\n"
+        f"Hello {name},\n\n"
+        "Here is your detailed travel expense statement.\n\n"
+        "TRAVEL EXPENSE BILL\n\n"
+        f"Bill Date: {bill_date}\n"
+        f"Expense Period: {period}\n"
+        f"Prepared For: {name}\n\n"
+        f"Sent By: {sender_name}\n\n"
+        "EXPENSE BREAKDOWN\n"
+        "Date         | Description                  | Amount\n"
+        "-------------|------------------------------|----------\n"
+        f"{text_rows}\n\n"
+        "BILL SUMMARY\n"
+        f"Total Expenses: ₹{total:.2f}\n"
+        f"Number of Transactions: {len(rows)}\n\n"
+        f"TOTAL AMOUNT: ₹{total:.2f}\n\n"
+        "This statement contains all expenses recorded and assigned to you during the selected travel period.\n\n"
+        "Thank you!\n\n"
+        "Travel Expense Manager\n"
+        "Your Personal Expense Management System"
     )
-    await send_email_message(traveler["email"], f"Travel expense summary for {traveler['name']}", body)
-    return {"sent": True, "recipient": traveler["email"], "total": total, "expenseCount": len(expenses)}
+    escape = html.escape
+    html_rows = "".join(
+        "<tr>"
+        f"<td>{escape(date)}</td><td>{escape(description)}</td>"
+        f"<td>{escape(category)}</td><td style=\"text-align:right\">{escape(amount)}</td>"
+        + (f"<td>{escape(note)}</td>" if note else "<td></td>")
+        + "</tr>"
+        for date, description, category, amount, note in rows
+    )
+    html_body = (
+        "<!doctype html><html><body style=\"font-family:Arial,sans-serif;color:#222;line-height:1.55\">"
+        f"<p>Hello {escape(name)},</p>"
+        "<p>Here is your detailed travel expense statement.</p>"
+        "<h2>TRAVEL EXPENSE BILL</h2>"
+        "<p>"
+        f"<strong>Bill Date:</strong> {escape(bill_date)}<br>"
+        f"<strong>Expense Period:</strong> {escape(period)}<br>"
+        f"<strong>Prepared For:</strong> {escape(name)}<br>"
+        f"<strong>Sent By:</strong> {escape(sender_name)}</p>"
+        "<h3>Expense Breakdown</h3>"
+        "<table style=\"border-collapse:collapse;width:100%\">"
+        "<thead><tr><th style=\"text-align:left;border-bottom:1px solid #999;padding:8px\">Date</th>"
+        "<th style=\"text-align:left;border-bottom:1px solid #999;padding:8px\">Description</th>"
+        "<th style=\"text-align:left;border-bottom:1px solid #999;padding:8px\">Category</th>"
+        "<th style=\"text-align:right;border-bottom:1px solid #999;padding:8px\">Amount</th>"
+        "<th style=\"text-align:left;border-bottom:1px solid #999;padding:8px\">Notes</th></tr></thead>"
+        f"<tbody>{html_rows}</tbody></table>"
+        "<h3>BILL SUMMARY</h3>"
+        "<table style=\"border-collapse:collapse\">"
+        "<tr><td style=\"padding:4px 20px 4px 0\">Total Expenses</td>"
+        f"<td style=\"padding:4px\">₹{total:.2f}</td></tr>"
+        "<tr><td style=\"padding:4px 20px 4px 0\">Number of Transactions</td>"
+        f"<td style=\"padding:4px\">{len(rows)}</td></tr></table>"
+        f"<p><strong>TOTAL AMOUNT: ₹{total:.2f}</strong></p>"
+        "<p>This statement contains all expenses recorded and assigned to you during the selected travel period.</p>"
+        "<p>Thank you!</p><p><strong>Travel Expense Manager</strong><br>"
+        "Your Personal Expense Management System</p></body></html>"
+    )
+    return body, html_body
 
 
 @app.delete("/api/travelers/{traveler_id}", status_code=204)

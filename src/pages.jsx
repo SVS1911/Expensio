@@ -504,35 +504,37 @@ export function ProfilePage({ user }) {
   };
 
   return (
-    <main className="app">
+    <main className="app profile-page">
       <Header title="Your profile" subtitle="Manage your account details and email alerts." back={{ to: "/dashboard", label: "← Overview" }} user={user} />
-      <section className="recent-section profile-panel">
-        <form className="profile-form" onSubmit={submit}>
-          <label htmlFor="profile-name">Name</label>
-          <input id="profile-name" autoComplete="name" value={profile.name} onChange={(event) => setProfile({ ...profile, name: event.target.value })} required />
-          <label htmlFor="profile-email">Email address</label>
-          <input id="profile-email" type="email" autoComplete="email" value={profile.email} onChange={(event) => setProfile({ ...profile, email: event.target.value })} required />
-          <h2>Change password</h2>
-          <p className="card-note">Leave both password fields blank to keep your current password.</p>
-          <label htmlFor="current-password">Current password</label>
-          <input id="current-password" type="password" autoComplete="current-password" value={profile.currentPassword} onChange={(event) => setProfile({ ...profile, currentPassword: event.target.value })} />
-          <label htmlFor="new-password">New password</label>
-          <input id="new-password" type="password" autoComplete="new-password" minLength={8} value={profile.newPassword} onChange={(event) => setProfile({ ...profile, newPassword: event.target.value })} />
-          {error && <ErrorMessage>{error}</ErrorMessage>}
-          {success && <p className="success-message" role="status">{success}</p>}
-          <button className="primary-button profile-save" type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>
-        </form>
-      </section>
-      <div className="profile-panel">
-        <ThemeSettings />
+      <div className="profile-sections">
+        <section className="recent-section profile-panel">
+          <form className="profile-form" onSubmit={submit}>
+            <label htmlFor="profile-name">Name</label>
+            <input id="profile-name" autoComplete="name" value={profile.name} onChange={(event) => setProfile({ ...profile, name: event.target.value })} required />
+            <label htmlFor="profile-email">Email address</label>
+            <input id="profile-email" type="email" autoComplete="email" value={profile.email} onChange={(event) => setProfile({ ...profile, email: event.target.value })} required />
+            <h2>Change password</h2>
+            <p className="card-note">Leave both password fields blank to keep your current password.</p>
+            <label htmlFor="current-password">Current password</label>
+            <input id="current-password" type="password" autoComplete="current-password" value={profile.currentPassword} onChange={(event) => setProfile({ ...profile, currentPassword: event.target.value })} />
+            <label htmlFor="new-password">New password</label>
+            <input id="new-password" type="password" autoComplete="new-password" minLength={8} value={profile.newPassword} onChange={(event) => setProfile({ ...profile, newPassword: event.target.value })} />
+            {error && <ErrorMessage>{error}</ErrorMessage>}
+            {success && <p className="success-message" role="status">{success}</p>}
+            <button className="primary-button profile-save" type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>
+          </form>
+        </section>
+        <section className="profile-panel">
+          <ThemeSettings />
+        </section>
+        <section className="recent-section profile-panel delete-profile-panel">
+          <h2>Delete profile</h2>
+          <p className="card-note">Permanently delete your account and all of its expenses, travel companions, and notifications.</p>
+          <button className="delete-profile-button" type="button" onClick={deleteAccount} disabled={deleting}>
+            {deleting ? "Deleting profile…" : "Delete my profile"}
+          </button>
+        </section>
       </div>
-      <section className="recent-section profile-panel delete-profile-panel">
-        <h2>Delete profile</h2>
-        <p className="card-note">Permanently delete your account and all of its expenses, travel companions, and notifications.</p>
-        <button className="delete-profile-button" type="button" onClick={deleteAccount} disabled={deleting}>
-          {deleting ? "Deleting profile…" : "Delete my profile"}
-        </button>
-      </section>
     </main>
   );
 }
