@@ -1,0 +1,4 @@
+
+# Test-only
+mongomock>=4.3,<5
+httpx>=0.27

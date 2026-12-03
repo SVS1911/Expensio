@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff8d6" />
+    <script>
+      (() => {
+        const palettes = ["previous", "ocean-terracotta"];
+        try {
+          const stored = localStorage.getItem("expenseTrackerTheme") || "";
+          const [storedPalette, storedMode] = stored.split(":");
+          const palette = palettes.includes(storedPalette)
+            ? storedPalette
+            : palettes.includes(stored) ? stored : "previous";
+          const mode = storedPalette === "dark" || stored === "dark" || storedMode === "dark" ? "dark" : "light";
+          document.documentElement.dataset.palette = palette;
+          document.documentElement.dataset.theme = mode;
+        } catch {
+          document.documentElement.dataset.palette = "previous";
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>Expensio — Small expenses, bigger dreams</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
