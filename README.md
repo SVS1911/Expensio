@@ -9,11 +9,7 @@ Expense Tracker is a personal and travel expense web app. The React/Vite fronten
 - Set cumulative spending limits for regular and travel expenses.
 - Add travel companions with a name, email, and optional PNG, JPEG, or WebP photo (up to 5 MB).
 - Select a companion to view their contact details and assigned expenses.
-<<<<<<< HEAD
 - Choose from two color palettes, each available in light or dark mode.
-=======
-- Choose between the original palette and the ocean, terracotta, and cream palette, each available in light or dark mode.
->>>>>>> c7d4384 (removing)
 - View in-app notifications and optionally email travel expense summaries.
 
 ## Requirements

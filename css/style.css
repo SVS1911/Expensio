@@ -1838,6 +1838,8 @@ textarea:focus {
 }
 
 .public-nav {
+  flex: 1;
+  justify-content: center;
   gap: clamp(14px, 2.5vw, 34px);
 }
 
@@ -1873,7 +1875,7 @@ textarea:focus {
 
 .public-header-actions {
   flex: 0 0 auto;
-  gap: 15px;
+  gap: 12px;
 }
 
 .public-button {
@@ -1884,7 +1886,7 @@ textarea:focus {
   gap: 12px;
   padding: 12px 21px;
   color: #ffffff;
-  background: var(--palette-orchid);
+  background: var(--palette-violet);
   border-radius: 999px;
   font-size: 0.88rem;
   font-weight: 500;
@@ -1894,6 +1896,18 @@ textarea:focus {
 
 .public-button:hover {
   color: #ffffff;
+  background: var(--palette-orchid);
+}
+
+.public-overview-button {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--palette-violet);
+  box-shadow: none;
+}
+
+.public-overview-button:hover {
+  color: var(--button-text);
   background: var(--palette-violet);
 }
 
@@ -1931,12 +1945,12 @@ textarea:focus {
   font-size: clamp(4.5rem, 9.5vw, 8.5rem);
   line-height: 0.98;
   letter-spacing: -0.055em;
-  color: #632820;
+  color: var(--text);
 }
 
 .public-hero-copy > .public-tagline {
   margin: 0 0 24px;
-  color: #542522;
+  color: var(--palette-violet);
   font-size: clamp(0.78rem, 1.3vw, 1.05rem);
   letter-spacing: 0.16em;
 }
@@ -2072,6 +2086,9 @@ textarea:focus {
 
 .public-info-card,
 .public-note-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2105,15 +2122,6 @@ textarea:focus {
   color: var(--palette-violet);
 }
 
-<<<<<<< HEAD
-=======
-.public-info-card .public-inline-link {
-  margin-top: auto;
-  padding-top: 16px;
-  color: var(--palette-violet);
-}
-
->>>>>>> c7d4384 (removing)
 .public-steps {
   padding-top: 52px;
 }
@@ -2136,6 +2144,7 @@ textarea:focus {
 .public-note-card .public-inline-link {
   display: inline-block;
   margin-top: 20px;
+  color: var(--palette-violet);
 }
 
 .public-about-card {
@@ -2152,13 +2161,6 @@ textarea:focus {
   color: var(--hero-text);
 }
 
-<<<<<<< HEAD
-=======
-.public-about-card .public-inline-link {
-  color: var(--hero-text);
-}
-
->>>>>>> c7d4384 (removing)
 .public-footer {
   justify-content: space-between;
   gap: 20px;
@@ -2172,7 +2174,7 @@ textarea:focus {
   font-size: 0.78rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .public-landing {
     width: min(calc(100% - 40px), 720px);
   }
@@ -2183,6 +2185,7 @@ textarea:focus {
 
   .public-nav {
     order: 3;
+    flex: 0 0 100%;
     width: 100%;
     justify-content: center;
     padding: 8px 0 12px;
@@ -2225,13 +2228,6 @@ textarea:focus {
     display: none;
   }
 
-<<<<<<< HEAD
-=======
-  .public-header-actions .header-theme-toggle {
-    display: none;
-  }
-
->>>>>>> c7d4384 (removing)
   .public-nav {
     justify-content: space-between;
     gap: 8px;
@@ -2243,15 +2239,6 @@ textarea:focus {
     font-size: 0.7rem;
   }
 
-<<<<<<< HEAD
-=======
-  .public-header-actions .public-button-small {
-    min-height: 36px;
-    padding: 8px 11px;
-    font-size: 0.7rem;
-  }
-
->>>>>>> c7d4384 (removing)
   .public-nav a {
     font-size: 0.7rem;
   }
