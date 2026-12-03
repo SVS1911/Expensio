@@ -1541,6 +1541,11 @@ textarea:focus {
 }
 
 .public-nav {
+<<<<<<< HEAD
+=======
+  flex: 1;
+  justify-content: center;
+>>>>>>> c7d4384 (removing)
   gap: clamp(14px, 2.5vw, 34px);
 }
 
@@ -1576,7 +1581,11 @@ textarea:focus {
 
 .public-header-actions {
   flex: 0 0 auto;
+<<<<<<< HEAD
   gap: 15px;
+=======
+  gap: 12px;
+>>>>>>> c7d4384 (removing)
 }
 
 .public-button {
@@ -1587,7 +1596,11 @@ textarea:focus {
   gap: 12px;
   padding: 12px 21px;
   color: #ffffff;
+<<<<<<< HEAD
   background: var(--palette-orchid);
+=======
+  background: var(--palette-violet);
+>>>>>>> c7d4384 (removing)
   border-radius: 999px;
   font-size: 0.88rem;
   font-weight: 700;
@@ -1597,6 +1610,21 @@ textarea:focus {
 
 .public-button:hover {
   color: #ffffff;
+<<<<<<< HEAD
+=======
+  background: var(--palette-orchid);
+}
+
+.public-overview-button {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--palette-violet);
+  box-shadow: none;
+}
+
+.public-overview-button:hover {
+  color: var(--button-text);
+>>>>>>> c7d4384 (removing)
   background: var(--palette-violet);
 }
 
@@ -1634,12 +1662,20 @@ textarea:focus {
   font-size: clamp(4.5rem, 9.5vw, 8.5rem);
   line-height: 0.98;
   letter-spacing: -0.055em;
+<<<<<<< HEAD
   color: #632820;
+=======
+  color: var(--text);
+>>>>>>> c7d4384 (removing)
 }
 
 .public-hero-copy > .public-tagline {
   margin: 0 0 24px;
+<<<<<<< HEAD
   color: #542522;
+=======
+  color: var(--palette-violet);
+>>>>>>> c7d4384 (removing)
   font-size: clamp(0.78rem, 1.3vw, 1.05rem);
   letter-spacing: 0.16em;
 }
@@ -1775,6 +1811,12 @@ textarea:focus {
 
 .public-info-card,
 .public-note-card {
+<<<<<<< HEAD
+=======
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+>>>>>>> c7d4384 (removing)
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1802,6 +1844,15 @@ textarea:focus {
   font-size: 1.12rem;
 }
 
+<<<<<<< HEAD
+=======
+.public-info-card .public-inline-link {
+  margin-top: auto;
+  padding-top: 16px;
+  color: var(--palette-violet);
+}
+
+>>>>>>> c7d4384 (removing)
 .public-steps {
   padding-top: 52px;
 }
@@ -1824,6 +1875,10 @@ textarea:focus {
 .public-note-card .public-inline-link {
   display: inline-block;
   margin-top: 20px;
+<<<<<<< HEAD
+=======
+  color: var(--palette-violet);
+>>>>>>> c7d4384 (removing)
 }
 
 .public-about-card {
@@ -1836,6 +1891,13 @@ textarea:focus {
   color: var(--hero-text);
 }
 
+<<<<<<< HEAD
+=======
+.public-about-card .public-inline-link {
+  color: var(--hero-text);
+}
+
+>>>>>>> c7d4384 (removing)
 .public-footer {
   justify-content: space-between;
   gap: 20px;
@@ -1849,7 +1911,11 @@ textarea:focus {
   font-size: 0.78rem;
 }
 
+<<<<<<< HEAD
 @media (max-width: 900px) {
+=======
+@media (max-width: 1000px) {
+>>>>>>> c7d4384 (removing)
   .public-landing {
     width: min(calc(100% - 40px), 720px);
   }
@@ -1860,6 +1926,10 @@ textarea:focus {
 
   .public-nav {
     order: 3;
+<<<<<<< HEAD
+=======
+    flex: 0 0 100%;
+>>>>>>> c7d4384 (removing)
     width: 100%;
     justify-content: center;
     padding: 8px 0 12px;
@@ -1898,11 +1968,27 @@ textarea:focus {
     display: none;
   }
 
+<<<<<<< HEAD
+=======
+  .public-header-actions .header-theme-toggle {
+    display: none;
+  }
+
+>>>>>>> c7d4384 (removing)
   .public-nav {
     justify-content: space-between;
     gap: 8px;
   }
 
+<<<<<<< HEAD
+=======
+  .public-header-actions .public-button-small {
+    min-height: 36px;
+    padding: 8px 11px;
+    font-size: 0.7rem;
+  }
+
+>>>>>>> c7d4384 (removing)
   .public-nav a {
     font-size: 0.7rem;
   }
