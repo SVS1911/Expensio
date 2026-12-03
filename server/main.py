@@ -114,6 +114,7 @@ class ProfileInput(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     email: str = Field(min_length=3, max_length=254)
     emailNotifications: bool = True
+    image: str | None = Field(default=None, max_length=7_000_000)
     currentPassword: str | None = Field(default=None, max_length=128)
     newPassword: str | None = Field(default=None, min_length=8, max_length=128)
 
@@ -242,6 +243,7 @@ def create_schema():
             """IF OBJECT_ID(N'users', N'U') IS NULL CREATE TABLE users (
                 id NVARCHAR(36) NOT NULL PRIMARY KEY, name NVARCHAR(100) NOT NULL,
                 email NVARCHAR(254) NOT NULL, password_hash NVARCHAR(255) NOT NULL,
+                profile_image NVARCHAR(MAX) NULL,
                 email_notifications BIT NOT NULL CONSTRAINT users_email_notifications_default DEFAULT 1,
                 created_at DATETIME2 NOT NULL CONSTRAINT users_created_at_default DEFAULT SYSUTCDATETIME())""",
             """IF OBJECT_ID(N'expenses', N'U') IS NULL CREATE TABLE expenses (
@@ -280,6 +282,7 @@ def create_schema():
             "IF COL_LENGTH('travelers', 'email') IS NULL ALTER TABLE travelers ADD email NVARCHAR(254) NOT NULL CONSTRAINT travelers_email_migration_default DEFAULT ''",
             "IF COL_LENGTH('travelers', 'image_data') IS NULL ALTER TABLE travelers ADD image_data NVARCHAR(MAX) NULL",
             "IF COL_LENGTH('users', 'email_notifications') IS NULL ALTER TABLE users ADD email_notifications BIT NOT NULL CONSTRAINT users_email_notifications_migration_default DEFAULT 1",
+            "IF COL_LENGTH('users', 'profile_image') IS NULL ALTER TABLE users ADD profile_image NVARCHAR(MAX) NULL",
         ]
         for statement in statements:
             connection.execute(statement)
@@ -295,7 +298,12 @@ def startup():
 
 
 def public_user(row):
-    return {"id": str(row["id"]), "name": row["name"], "email": row["email"], "emailNotifications": bool(row["email_notifications"])}
+    return {
+        "id": str(row["id"]),
+        "name": row["name"],
+        "email": row["email"],
+        "emailNotifications": bool(row["email_notifications"]),
+    }
 
 
 def session_for(row):
@@ -437,7 +445,7 @@ def register(payload: RegistrationInput):
                 """
                 INSERT INTO users (id, name, email, password_hash)
                 VALUES (%s, %s, %s, %s)
-                RETURNING id, name, email, email_notifications
+                RETURNING id, name, email, email_notifications, profile_image
                 """,
                 (uuid4(), name, email, PASSWORD_HASHER.hash(payload.password)),
             ).fetchone()
@@ -453,7 +461,7 @@ def login(payload: LoginInput):
     email = payload.email.strip().lower()
     with database() as connection:
         user = connection.execute(
-            "SELECT id, name, email, email_notifications, password_hash FROM users WHERE lower(email) = %s",
+            "SELECT id, name, email, email_notifications, profile_image, password_hash FROM users WHERE lower(email) = %s",
             (email,),
         ).fetchone()
     if user is None:
@@ -477,8 +485,30 @@ def login(payload: LoginInput):
 @app.get("/api/profile")
 def get_profile(user_id: UserId):
     with database() as connection:
-        row = connection.execute("SELECT id, name, email, email_notifications FROM users WHERE id = %s", (user_id,)).fetchone()
-    return public_user(row)
+        row = connection.execute(
+            "SELECT id, name, email, email_notifications, profile_image FROM users WHERE id = %s",
+            (user_id,),
+        ).fetchone()
+        daily_rows = connection.execute(
+            """
+            SELECT expense_date AS date, SUM(amount) AS total
+            FROM expenses
+            WHERE user_id = %s AND expense_type = 'regular'
+            GROUP BY expense_date
+            ORDER BY expense_date DESC
+            """,
+            (user_id,),
+        ).fetchall()
+    profile = public_user(row)
+    profile["image"] = row["profile_image"]
+    profile["dailyExpenseTotals"] = [
+        {
+            "date": item["date"].isoformat() if isinstance(item["date"], Date) else str(item["date"]),
+            "total": float(item["total"]),
+        }
+        for item in daily_rows
+    ]
+    return profile
 
 
 @app.patch("/api/profile")
@@ -490,27 +520,54 @@ def update_profile(payload: ProfileInput, user_id: UserId):
     if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
         raise HTTPException(400, "Enter a valid email address.")
     with database() as connection:
-        existing = connection.execute("SELECT password_hash FROM users WHERE id = %s", (user_id,)).fetchone()
+        existing = connection.execute(
+            "SELECT password_hash, profile_image FROM users WHERE id = %s", (user_id,)
+        ).fetchone()
+        image = (
+            validated_profile_image(payload.image)
+            if "image" in payload.model_fields_set
+            else existing["profile_image"]
+        )
         if payload.newPassword:
             if not payload.currentPassword or not PASSWORD_HASHER.verify(payload.currentPassword, existing["password_hash"]):
                 raise HTTPException(400, "Enter your current password to change it.")
             password_hash = PASSWORD_HASHER.hash(payload.newPassword)
             row = connection.execute(
                 """
-                UPDATE users SET name = %s, email = %s, email_notifications = %s, password_hash = %s
-                WHERE id = %s RETURNING id, name, email, email_notifications
+                UPDATE users SET name = %s, email = %s, email_notifications = %s,
+                    profile_image = %s, password_hash = %s
+                WHERE id = %s RETURNING id, name, email, email_notifications, profile_image
                 """,
-                (name, email, payload.emailNotifications, password_hash, user_id),
+                (name, email, payload.emailNotifications, image, password_hash, user_id),
             ).fetchone()
         else:
             row = connection.execute(
                 """
-                UPDATE users SET name = %s, email = %s, email_notifications = %s
-                WHERE id = %s RETURNING id, name, email, email_notifications
+                UPDATE users SET name = %s, email = %s, email_notifications = %s, profile_image = %s
+                WHERE id = %s RETURNING id, name, email, email_notifications, profile_image
                 """,
-                (name, email, payload.emailNotifications, user_id),
+                (name, email, payload.emailNotifications, image, user_id),
             ).fetchone()
-    return public_user(row)
+        daily_rows = connection.execute(
+            """
+            SELECT expense_date AS date, SUM(amount) AS total
+            FROM expenses
+            WHERE user_id = %s AND expense_type = 'regular'
+            GROUP BY expense_date
+            ORDER BY expense_date DESC
+            """,
+            (user_id,),
+        ).fetchall()
+    profile = public_user(row)
+    profile["image"] = row["profile_image"]
+    profile["dailyExpenseTotals"] = [
+        {
+            "date": item["date"].isoformat() if isinstance(item["date"], Date) else str(item["date"]),
+            "total": float(item["total"]),
+        }
+        for item in daily_rows
+    ]
+    return profile
 
 
 @app.delete("/api/profile", status_code=204)
@@ -663,19 +720,27 @@ def get_travelers(user_id: UserId):
     return [{"id": str(row["id"]), "name": row["name"], "email": row["email"], "image": row["image_data"]} for row in rows]
 
 
-def validated_traveler_image(value):
+def validated_image_data(value, label):
     if value is None:
         return None
     match = re.fullmatch(r"data:image/(?:png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})", value)
     if not match:
-        raise HTTPException(400, "Traveler photos must be PNG, JPEG, or WebP images.")
+        raise HTTPException(400, f"{label} must be a PNG, JPEG, or WebP image.")
     try:
         image_bytes = base64.b64decode(match.group(1), validate=True)
     except ValueError as error:
-        raise HTTPException(400, "The traveler photo is not valid base64 data.") from error
+        raise HTTPException(400, f"The {label.lower()} is not valid base64 data.") from error
     if not image_bytes or len(image_bytes) > 5 * 1024 * 1024:
-        raise HTTPException(400, "Traveler photos must be between 1 byte and 5 MB.")
+        raise HTTPException(400, f"{label}s must be between 1 byte and 5 MB.")
     return value
+
+
+def validated_traveler_image(value):
+    return validated_image_data(value, "Traveler photo")
+
+
+def validated_profile_image(value):
+    return validated_image_data(value, "Profile photo")
 
 
 @app.post("/api/travelers", status_code=201)
