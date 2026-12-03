@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
-import { api, currentUser, jsonBody, logout, storeSession } from "./api.js";
+import { api, currentUser, jsonBody, logout, storeSession, storeUser } from "./api.js";
 import ErrorMessage from "./components/ErrorMessage.jsx";
 import LandingPage from "./LandingPage.jsx";
 import {
@@ -24,7 +24,7 @@ function App() {
       api("/profile")
         .then((profile) => {
           if (!active) return;
-          localStorage.setItem("user", JSON.stringify(profile));
+          storeUser(profile);
           setUser(profile);
         })
         .catch((error) => {

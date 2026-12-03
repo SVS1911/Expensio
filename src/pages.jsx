@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, jsonBody, logout } from "./api.js";
+import { api, jsonBody, logout, storeUser } from "./api.js";
 import BudgetEditor from "./components/BudgetEditor.jsx";
 import ErrorMessage from "./components/ErrorMessage.jsx";
 import Header from "./components/Header.jsx";
@@ -17,10 +17,18 @@ const localDate = (daysAgo = 0, fromDate = new Date()) => {
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
   return date.toISOString().slice(0, 10);
 };
+const displayDate = (value) => {
+  const [year, month, day] = String(value).split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+};
 const greeting = (name) => {
   const hour = new Date().getHours();
   const time = hour < 5 || hour >= 22 ? "Burning the midnight oil" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  return `${time}, ${String(name || "").trim().split(/\s+/)[0] || "there"}.`;
+  return `${time}, ${String(name || "").trim() || "there"}`;
 };
 
 export function AuthPage({ mode, onSubmit }) {
@@ -417,14 +425,18 @@ export function TravelDashboardPage({ user }) {
         }}>
           <section className="traveler-modal" role="dialog" aria-modal="true" aria-labelledby="traveler-modal-title" tabIndex="-1">
             <button className="traveler-modal-close" type="button" onClick={() => setSelectedTraveler(null)} aria-label="Close traveler details">×</button>
-            <div className="traveler-modal-heading">
+            <div className="companion-face-portrait">
+              <span className="face-card-vertical-label">COMPANION</span>
               {selectedTraveler.image
                 ? <img className="traveler-modal-avatar" src={selectedTraveler.image} alt={`${selectedTraveler.name}`} />
                 : <span className="traveler-modal-avatar traveler-avatar-placeholder">{selectedTraveler.name.charAt(0).toUpperCase()}</span>}
-              <div><h2 id="traveler-modal-title">{selectedTraveler.name}</h2><p>{selectedTraveler.email}</p></div>
             </div>
+            <section className="companion-face-identity">
+              <div><b>Name:</b><strong id="traveler-modal-title">{selectedTraveler.name}</strong></div>
+              <div><b>Email:</b><strong>{selectedTraveler.email}</strong></div>
+            </section>
             <div className="traveler-modal-total"><span>{personExpenses.length} travel expenses</span><strong>{money(personTotal)}</strong></div>
-            <h3>Expenses</h3>
+            <h3 className="face-card-expenses-title">Expenses</h3>
             <div className="traveler-modal-expenses">
               {personExpenses.map((item) => <article className="traveler-expense-item" key={item.id}>
                 <div><b>{item.title}</b><small>{item.date}{item.description ? ` · ${item.description}` : ""}</small></div>
@@ -444,9 +456,11 @@ export function ProfilePage({ user }) {
   const [profile, setProfile] = useState({
     name: user.name || "",
     email: user.email || "",
+    image: user.image || null,
     emailNotifications: user.emailNotifications !== false,
     currentPassword: "",
-    newPassword: ""
+    newPassword: "",
+    dailyExpenseTotals: []
   });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -460,11 +474,33 @@ export function ProfilePage({ user }) {
         ...current,
         name: value.name,
         email: value.email,
-        emailNotifications: value.emailNotifications
+        image: value.image || null,
+        emailNotifications: value.emailNotifications,
+        dailyExpenseTotals: value.dailyExpenseTotals || []
       }));
     }).catch((err) => { if (active) setError(err.message); });
     return () => { active = false; };
   }, []);
+
+  const selectProfilePhoto = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setError("");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setError("Choose a PNG, JPEG, or WebP photo.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Profile photos must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setProfile((current) => ({ ...current, image: String(reader.result) }));
+    reader.onerror = () => setError("Could not read that photo. Please try another file.");
+    reader.readAsDataURL(file);
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -480,7 +516,7 @@ export function ProfilePage({ user }) {
           newPassword: profile.newPassword || null
         })
       });
-      localStorage.setItem("user", JSON.stringify(updated));
+      storeUser(updated);
       window.dispatchEvent(new CustomEvent("profile-updated", { detail: updated }));
       setProfile((current) => ({ ...current, ...updated, currentPassword: "", newPassword: "" }));
       setSuccess("Your profile was updated.");
@@ -507,6 +543,36 @@ export function ProfilePage({ user }) {
     <main className="app profile-page">
       <Header title="Your profile" subtitle="Manage your account details and email alerts." back={{ to: "/dashboard", label: "← Overview" }} user={user} />
       <div className="profile-sections">
+        <article className="profile-face-card">
+          <div className="face-card-portrait">
+            <span className="face-card-vertical-label">USER</span>
+            {profile.image
+              ? <img className="profile-face-avatar" src={profile.image} alt={`${profile.name || "User"} profile`} />
+              : <span className="profile-face-avatar profile-face-avatar-placeholder">{(profile.name || "U").charAt(0).toUpperCase()}</span>}
+            <div className="profile-photo-actions">
+              <label className="traveler-photo-label" htmlFor="profile-photo">Upload photo</label>
+              <input id="profile-photo" className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" onChange={selectProfilePhoto} />
+              {profile.image && <button className="text-button" type="button" onClick={() => setProfile((current) => ({ ...current, image: null }))}>Remove</button>}
+              <small>Save your profile below to keep the photo.</small>
+            </div>
+          </div>
+          <section className="face-card-identity">
+            <div><b>Name:</b><strong>{profile.name || "Your name"}</strong></div>
+            <div><b>Email:</b><strong>{profile.email || "Your email address"}</strong></div>
+          </section>
+          <section className="face-card-spending" aria-labelledby="daily-spending-title">
+            <h3 id="daily-spending-title">Expenses</h3>
+            <p className="card-note">Daily totals · travel expenses excluded</p>
+            {profile.dailyExpenseTotals.length
+              ? <ul className="profile-daily-totals">
+                {profile.dailyExpenseTotals.map((item) => <li key={item.date}>
+                  <time dateTime={item.date}>{displayDate(item.date)}</time>
+                  <strong>{money(item.total)}</strong>
+                </li>)}
+              </ul>
+              : <p className="empty-state">Your daily totals will appear here as you record expenses.</p>}
+          </section>
+        </article>
         <section className="recent-section profile-panel">
           <form className="profile-form" onSubmit={submit}>
             <label htmlFor="profile-name">Name</label>

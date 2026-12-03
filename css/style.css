@@ -231,14 +231,163 @@ button:disabled {
   box-sizing: border-box;
 }
 
-.profile-panel > .theme-settings {
-  width: 100%;
+.profile-sections > .profile-face-card {
+  width: min(100%, 640px);
+  justify-self: center;
+  box-sizing: border-box;
 }
 
-.profile-page > .page-header {
-  width: min(100%, 800px);
-  margin-right: auto;
+.profile-face-card {
+  overflow: hidden;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  box-shadow: var(--shadow);
+}
+
+.face-card-portrait,
+.companion-face-portrait {
+  position: relative;
+  display: grid;
+  min-height: 330px;
+  place-items: center;
+  padding: 8px 26px 18px 58px;
+}
+
+.profile-face-avatar {
+  display: grid;
+  width: min(100%, 410px);
+  height: 330px;
+  place-items: center;
+  object-fit: cover;
+  background: var(--surface-raised);
+  border: 0;
+  border-radius: 16px;
+  font-size: 2.4rem;
+}
+
+.profile-face-avatar-placeholder {
+  color: var(--button-text);
+  background: var(--palette-violet);
+}
+
+.face-card-vertical-label {
+  position: absolute;
+  top: 16px;
+  left: 8px;
+  padding: 10px 0;
+  color: var(--palette-orchid);
+  border-left: 2px solid currentColor;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  writing-mode: vertical-rl;
+  text-transform: uppercase;
+}
+
+.profile-photo-actions {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
   margin-left: auto;
+  margin-top: 12px;
+}
+
+.profile-photo-actions .traveler-photo-label,
+.profile-photo-actions .text-button {
+  width: 100px;
+  min-height: 42px;
+  justify-content: center;
+  text-align: center;
+}
+
+.profile-photo-actions small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+.face-card-identity,
+.companion-face-identity {
+  display: grid;
+  gap: 10px;
+  padding: 14px 8px 20px;
+  border-bottom: 1px solid var(--palette-orchid);
+}
+
+.face-card-identity > div,
+.companion-face-identity > div {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 16px;
+}
+
+.face-card-identity b,
+.companion-face-identity b {
+  color: var(--palette-orchid);
+  font-size: 1.05rem;
+}
+
+.face-card-identity strong,
+.companion-face-identity strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.12rem;
+  font-weight: 500;
+}
+
+.face-card-spending {
+  padding: 16px 8px 0;
+}
+
+.face-card-spending h3,
+.face-card-expenses-title {
+  margin: 0;
+  font-size: 1.32rem;
+}
+
+.face-card-spending > .card-note {
+  margin: 3px 0 12px;
+}
+
+.profile-daily-totals {
+  display: grid;
+  max-height: 280px;
+  overflow-y: auto;
+  gap: 0;
+  margin: 0;
+  padding: 0 8px 0 24px;
+  list-style: disc;
+}
+
+.profile-daily-totals li {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 11px 5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-daily-totals li::marker {
+  color: var(--palette-orchid);
+}
+
+.profile-daily-totals time {
+  color: var(--muted);
+}
+
+.profile-daily-totals strong {
+  white-space: nowrap;
+}
+
+.profile-panel > .theme-settings {
+  width: 100%;
 }
 
 .app > .page-header h1 {
@@ -748,13 +897,14 @@ h2 {
 
 .traveler-modal {
   position: relative;
-  width: min(620px, 100%);
+  width: min(640px, 100%);
   max-height: min(82vh, 760px);
   overflow: auto;
   padding: 30px;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
+  border-top: 5px solid var(--palette-orchid);
   border-radius: 24px;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
 }
@@ -772,33 +922,28 @@ h2 {
   line-height: 1;
 }
 
-.traveler-modal-heading {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding-right: 40px;
-}
-
 .traveler-modal-avatar {
   display: grid;
-  width: 76px;
-  height: 76px;
-  flex: 0 0 76px;
+  width: min(100%, 410px);
+  height: 330px;
   place-items: center;
   object-fit: cover;
   border: 1px solid var(--border);
-  border-radius: 50%;
+  border-radius: 16px;
   font-size: 1.7rem;
 }
 
-.traveler-modal-heading h2 {
-  margin: 0 0 5px;
+.companion-face-portrait {
+  min-height: 300px;
+  padding-top: 0;
 }
 
-.traveler-modal-heading p {
+.companion-face-identity {
+  padding-top: 10px;
+}
+
+.companion-face-identity #traveler-modal-title {
   margin: 0;
-  color: var(--muted);
-  overflow-wrap: anywhere;
 }
 
 .traveler-modal-total {
@@ -806,7 +951,7 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 24px 0;
+  margin: 18px 0;
   padding: 16px;
   background: var(--surface-raised);
   border-radius: 14px;
@@ -1530,6 +1675,41 @@ textarea:focus {
 
   .theme-settings {
     padding: 22px 18px;
+  }
+
+  .profile-face-card {
+    padding: 22px 18px;
+  }
+
+  .face-card-portrait,
+  .companion-face-portrait {
+    min-height: 250px;
+    padding: 8px 8px 16px 38px;
+  }
+
+  .profile-face-avatar {
+    width: min(100%, 320px);
+    height: 250px;
+  }
+
+  .profile-photo-actions {
+    justify-content: flex-end;
+  }
+
+  .face-card-identity b,
+  .companion-face-identity b {
+    font-size: 0.95rem;
+  }
+
+  .face-card-identity > div,
+  .companion-face-identity > div {
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  .face-card-identity strong,
+  .companion-face-identity strong {
+    font-size: 0.98rem;
   }
 
   .theme-palette-options {

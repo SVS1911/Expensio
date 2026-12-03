@@ -46,9 +46,14 @@ export function currentUser() {
   }
 }
 
+export function storeUser(user) {
+  const { id, name, email, emailNotifications } = user;
+  localStorage.setItem("user", JSON.stringify({ id, name, email, emailNotifications }));
+}
+
 export function storeSession(session) {
   localStorage.setItem("token", session.token);
-  localStorage.setItem("user", JSON.stringify(session.user));
+  storeUser(session.user);
 }
 
 export function logout(navigate) {
